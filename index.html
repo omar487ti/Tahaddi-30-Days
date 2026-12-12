@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي 30 يوماً</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101827;color:#fff;font-family:Arial,sans-serif}
+main{max-width:600px;margin:auto}
+h1{text-align:center;color:#65a9ff}
+p{text-align:center;color:#bdc9da}
+.card{background:#1c293b;padding:16px;border-radius:14px;margin:14px 0}
+button{border:0;border-radius:9px;padding:12px;margin:5px;font-size:16px;cursor:pointer}
+.done{background:#167d50;color:white}
+.reset{background:#39465a;color:white}
+.day{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #39465a;padding:12px 0}
+.task{display:block;padding:10px}
+input{accent-color:#27bd79}
+#progress{height:12px;background:#39465a;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#27bd79}
+small{color:#b8c5d8}
+</style>
+</head>
+<body>
+<main>
+<h1>🌟 تحدي 30 يوماً</h1>
+<p>كل يوم خطوة جديدة، والتقدم أهم من الكمال.</p>
+
+<div class="card">
+<h3>إنجازك</h3>
+<h2 id="count">0 / 30 يوم</h2>
+<div id="progress"><div id="bar"></div></div>
+<p id="percent">0%</p>
+</div>
+
+<div class="card">
+<h3>مهام اليوم</h3>
+<label class="task"><input type="checkbox" class="taskbox"> رتبت وقتي ونظمت يومي</label>
+<label class="task"><input type="checkbox" class="taskbox"> ابتعدت عن المحتوى والمحفزات المزعجة</label>
+<label class="task"><input type="checkbox" class="taskbox"> مارست نشاطاً مفيداً أو هواية</label>
+<label class="task"><input type="checkbox" class="taskbox"> نمت بوقت مناسب</label>
+<button class="done" onclick="saveTasks()">حفظ المهام</button>
+<small id="taskmsg"></small>
+</div>
+
+<div class="card">
+<h3>أيام التحدي</h3>
+<div id="days"></div>
+</div>
+
+<div class="card">
+<h3>🎁 مكافأتك</h3>
+<p id="reward">اختار نشاطاً تحبه كمكافأة اليوم.</p>
+</div>
+</main>
+
+<script>
+const rewards=["ساعة لعب","مشاهدة حلقة","ممارسة هواية تحبها","المشي قليلاً","تعلم شيء جديد","الاستماع للموسيقى"];
+let data=JSON.parse(localStorage.getItem("challenge30")||'{"days":{},"tasks":{}}');
+function store(){localStorage.setItem("challenge30",JSON.stringify(data));}
+function render(){
+let total=Object.values(data.days).filter(Boolean).length;
+document.getElementById("count").textContent=total+" / 30 يوم";
+document.getElementById("bar").style.width=(total/30*100)+"%";
+document.getElementById("percent").textContent=Math.round(total/30*100)+"%";
+let html="";
+for(let i=1;i<=30;i++){
+html+=`<div class="day"><span>اليوم ${i}</span><span>
+<button class="${data.days[i]?'done':'reset'}" onclick="mark(${i},true)">✓</button>
+<button class="reset" onclick="mark(${i},false)">إعادة</button>
+</span></div>`;
+}
+document.getElementById("days").innerHTML=html;
+}
+function mark(i,v){data.days[i]=v;store();render();}
+function saveTasks(){
+data.tasks[new Date().toDateString()]=
+[...document.querySelectorAll(".taskbox")].map(x=>x.checked);
+store();document.getElementById("taskmsg").textContent="تم حفظ مهام اليوم ✓";
+}
+let saved=data.tasks[new Date().toDateString()];
+if(saved) document.querySelectorAll(".taskbox").forEach((x,i)=>x.checked=!!saved[i]);
+document.getElementById("reward").textContent=rewards[new Date().getDate()%rewards.length];
+render();
+</script>
+</body>
+</html>
